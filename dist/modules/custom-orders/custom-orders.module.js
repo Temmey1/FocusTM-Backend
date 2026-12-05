@@ -13,6 +13,7 @@ const custom_order_schema_1 = require("./custom-order.schema");
 const custom_orders_service_1 = require("./custom-orders.service");
 const custom_orders_controller_1 = require("./custom-orders.controller");
 const notifications_module_1 = require("../notifications/notifications.module");
+const push_subscriptions_module_1 = require("../push-subscriptions/push-subscriptions.module");
 let CustomOrdersModule = class CustomOrdersModule {
 };
 exports.CustomOrdersModule = CustomOrdersModule;
@@ -21,6 +22,7 @@ exports.CustomOrdersModule = CustomOrdersModule = __decorate([
         imports: [
             mongoose_1.MongooseModule.forFeature([{ name: custom_order_schema_1.CustomOrder.name, schema: custom_order_schema_1.CustomOrderSchema }]),
             notifications_module_1.NotificationsModule,
+            push_subscriptions_module_1.PushSubscriptionsModule,
         ],
         controllers: [custom_orders_controller_1.CustomOrdersController],
         providers: [custom_orders_service_1.CustomOrdersService],

@@ -28,9 +28,11 @@ export class LocationsService {
   }
 
   async update(id: string, dto: UpdateLocationDto) {
-    const loc = await this.model.findByIdAndUpdate(id, dto, { new: true }).exec();
+    const loc = await this.model.findById(id).exec();
     if (!loc) throw new NotFoundException("Location not found");
-    return loc;
+
+    loc.set(dto);
+    return loc.save();
   }
 
   async remove(id: string) {

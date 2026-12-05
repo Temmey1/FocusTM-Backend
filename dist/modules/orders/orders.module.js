@@ -15,6 +15,7 @@ const orders_controller_1 = require("./orders.controller");
 const products_module_1 = require("../products/products.module");
 const notifications_module_1 = require("../notifications/notifications.module");
 const payments_module_1 = require("../payments/payments.module");
+const push_subscriptions_module_1 = require("../push-subscriptions/push-subscriptions.module");
 let OrdersModule = class OrdersModule {
 };
 exports.OrdersModule = OrdersModule;
@@ -24,6 +25,7 @@ exports.OrdersModule = OrdersModule = __decorate([
             mongoose_1.MongooseModule.forFeature([{ name: order_schema_1.Order.name, schema: order_schema_1.OrderSchema }]),
             products_module_1.ProductsModule,
             notifications_module_1.NotificationsModule,
+            push_subscriptions_module_1.PushSubscriptionsModule,
             (0, common_1.forwardRef)(() => payments_module_1.PaymentsModule),
         ],
         controllers: [orders_controller_1.OrdersController],

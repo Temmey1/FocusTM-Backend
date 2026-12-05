@@ -123,9 +123,12 @@ export class OrdersService {
   }
 
   async updateStatus(id: string, status: string) {
-    const order = await this.orderModel.findByIdAndUpdate(id, { status }, { new: true }).exec();
+    const order = await this.orderModel.findById(id).exec();
     if (!order) throw new NotFoundException("Order not found");
-    return this.serialize(order);
+
+    order.status = status as any;
+    const updated = await order.save();
+    return this.serialize(updated);
   }
 
   async markPaidByReference(reference: string) {

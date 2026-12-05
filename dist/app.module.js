@@ -20,6 +20,7 @@ const auth_module_1 = require("./modules/auth/auth.module");
 const locations_module_1 = require("./modules/locations/locations.module");
 const custom_orders_module_1 = require("./modules/custom-orders/custom-orders.module");
 const admin_module_1 = require("./modules/admin/admin.module");
+const push_subscriptions_module_1 = require("./modules/push-subscriptions/push-subscriptions.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -29,6 +30,7 @@ exports.AppModule = AppModule = __decorate([
             config_1.ConfigModule.forRoot({ isGlobal: true }),
             mongoose_1.MongooseModule.forRoot(process.env.MONGODB_URI || "mongodb://localhost:27017/focustm"),
             throttler_1.ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]),
+            push_subscriptions_module_1.PushSubscriptionsModule,
             products_module_1.ProductsModule,
             orders_module_1.OrdersModule,
             payments_module_1.PaymentsModule,

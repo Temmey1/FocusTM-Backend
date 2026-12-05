@@ -29,19 +29,16 @@ export class ProductsService {
     });
   }
 
-  create(dto: CreateProductDto) {
-    return this.productModel
-      .create(dto)
-      .then((d) => this.serialize(d as any))
-      .catch((err) => {
-        // A retried "Add Product" with the same slug (e.g. after an earlier
-        // failed attempt) hits Mongo's unique index and would otherwise
-        // surface as an unhelpful 500 — turn it into a clear 409 instead.
-        if (err?.code === 11000) {
-          throw new ConflictException("A product with this slug already exists.");
-        }
-        throw err;
-      });
+  async create(dto: CreateProductDto) {
+    try {
+      const doc = await this.productModel.create(dto);
+      return this.serialize(doc as any);
+    } catch (err) {
+      if (err?.code === 11000) {
+        throw new ConflictException("A product with this slug already exists.");
+      }
+      throw err;
+    }
   }
 
   async findAll(category?: string, opts?: { limit?: number; skip?: number }) {
@@ -75,9 +72,25 @@ export class ProductsService {
 
   async update(id: string, dto: UpdateProductDto) {
     if (!this.isValidObjectId(id)) throw new NotFoundException("Product not found");
-    const product = await this.productModel.findByIdAndUpdate(id, dto, { new: true }).exec();
+
+    const product = await this.productModel.findById(id).exec();
     if (!product) throw new NotFoundException("Product not found");
-    return this.serialize(product);
+
+    // Apply updates from DTO using .set() for proper Mongoose change tracking
+    product.set(dto);
+
+    try {
+      const updated = await product.save();
+      return this.serialize(updated);
+    } catch (err) {
+      if (err.name === "ValidationError") {
+        throw new BadRequestException(err.message);
+      }
+      if (err?.code === 11000) {
+        throw new ConflictException("A product with this slug already exists.");
+      }
+      throw err;
+    }
   }
 
   async remove(id: string) {
@@ -116,7 +129,7 @@ export class ProductsService {
       if (!file.mimetype.startsWith("image/")) continue;
       const ext = path.extname(file.originalname) || ".png";
       const key = `products/${Date.now()}-${uuid().slice(0, 8)}${ext}`;
-      await s3.send(
+      await (s3 as any).send(
         new PutObjectCommand({
           Bucket: bucket,
           Key: key,

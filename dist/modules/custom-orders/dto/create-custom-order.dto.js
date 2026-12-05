@@ -16,10 +16,12 @@ class CreateCustomOrderDto {
 exports.CreateCustomOrderDto = CreateCustomOrderDto;
 __decorate([
     (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateCustomOrderDto.prototype, "fullName", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateCustomOrderDto.prototype, "phone", void 0);
 __decorate([
@@ -29,10 +31,12 @@ __decorate([
 ], CreateCustomOrderDto.prototype, "email", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateCustomOrderDto.prototype, "itemType", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateCustomOrderDto.prototype, "description", void 0);
 __decorate([

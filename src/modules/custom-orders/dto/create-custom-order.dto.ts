@@ -1,10 +1,12 @@
-import { IsString, IsOptional, IsArray, IsEmail } from "class-validator";
+import { IsString, IsOptional, IsArray, IsEmail, IsNotEmpty } from "class-validator";
 
 export class CreateCustomOrderDto {
   @IsString()
+  @IsNotEmpty()
   fullName: string;
 
   @IsString()
+  @IsNotEmpty()
   phone: string;
 
   @IsOptional()
@@ -12,9 +14,11 @@ export class CreateCustomOrderDto {
   email?: string;
 
   @IsString()
+  @IsNotEmpty()
   itemType: string;
 
   @IsString()
+  @IsNotEmpty()
   description: string;
 
   @IsOptional()

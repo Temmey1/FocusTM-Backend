@@ -8,13 +8,16 @@ import {
   ValidateNested,
   Min,
   ArrayMinSize,
+  IsNotEmpty,
 } from "class-validator";
 
 class OrderItemDto {
   @IsString()
+  @IsNotEmpty()
   productId: string;
 
   @IsString()
+  @IsNotEmpty()
   name: string;
 
   @IsOptional()
@@ -44,9 +47,11 @@ class OrderItemDto {
 
 class DeliveryDetailsDto {
   @IsString()
+  @IsNotEmpty()
   fullName: string;
 
   @IsString()
+  @IsNotEmpty()
   phone: string;
 
   @IsOptional()
@@ -57,6 +62,7 @@ class DeliveryDetailsDto {
   method: string;
 
   @IsString()
+  @IsNotEmpty()
   state: string;
 
   @IsOptional()

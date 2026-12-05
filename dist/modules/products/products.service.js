@@ -40,8 +40,17 @@ let ProductsService = class ProductsService {
             credentials: { accessKeyId, secretAccessKey },
         });
     }
-    create(dto) {
-        return this.productModel.create(dto).then((d) => this.serialize(d));
+    async create(dto) {
+        try {
+            const doc = await this.productModel.create(dto);
+            return this.serialize(doc);
+        }
+        catch (err) {
+            if (err?.code === 11000) {
+                throw new common_1.ConflictException("A product with this slug already exists.");
+            }
+            throw err;
+        }
     }
     async findAll(category, opts) {
         const filter = category ? { category } : {};
@@ -76,10 +85,23 @@ let ProductsService = class ProductsService {
     async update(id, dto) {
         if (!this.isValidObjectId(id))
             throw new common_1.NotFoundException("Product not found");
-        const product = await this.productModel.findByIdAndUpdate(id, dto, { new: true }).exec();
+        const product = await this.productModel.findById(id).exec();
         if (!product)
             throw new common_1.NotFoundException("Product not found");
-        return this.serialize(product);
+        product.set(dto);
+        try {
+            const updated = await product.save();
+            return this.serialize(updated);
+        }
+        catch (err) {
+            if (err.name === "ValidationError") {
+                throw new common_1.BadRequestException(err.message);
+            }
+            if (err?.code === 11000) {
+                throw new common_1.ConflictException("A product with this slug already exists.");
+            }
+            throw err;
+        }
     }
     async remove(id) {
         if (!this.isValidObjectId(id))
@@ -115,13 +137,13 @@ let ProductsService = class ProductsService {
                 continue;
             const ext = path.extname(file.originalname) || ".png";
             const key = `products/${Date.now()}-${(0, uuid_1.v4)().slice(0, 8)}${ext}`;
-            await s3.putObject({
+            await s3.send(new client_s3_1.PutObjectCommand({
                 Bucket: bucket,
                 Key: key,
                 Body: file.buffer,
                 ContentType: file.mimetype,
                 CacheControl: "public, max-age=31536000",
-            });
+            }));
             urls.push(`${publicBase}/${key}`);
         }
         return { urls };

@@ -1,10 +1,11 @@
-import { IsString, IsNumber, IsBoolean, IsOptional, IsIn, Min } from "class-validator";
+import { IsString, IsNumber, IsBoolean, IsOptional, IsIn, Min, IsNotEmpty } from "class-validator";
 
 export class CreateLocationDto {
   @IsIn(["delivery", "pickup"])
   type: string;
 
   @IsString()
+  @IsNotEmpty()
   state: string;
 
   @IsOptional()

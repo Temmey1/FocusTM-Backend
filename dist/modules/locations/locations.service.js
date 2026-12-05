@@ -34,10 +34,11 @@ let LocationsService = class LocationsService {
         return this.model.find().sort({ type: 1, state: 1 }).exec();
     }
     async update(id, dto) {
-        const loc = await this.model.findByIdAndUpdate(id, dto, { new: true }).exec();
+        const loc = await this.model.findById(id).exec();
         if (!loc)
             throw new common_1.NotFoundException("Location not found");
-        return loc;
+        loc.set(dto);
+        return loc.save();
     }
     async remove(id) {
         const result = await this.model.findByIdAndDelete(id).exec();

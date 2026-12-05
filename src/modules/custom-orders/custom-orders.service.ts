@@ -45,8 +45,10 @@ export class CustomOrdersService {
   }
 
   async update(id: string, dto: UpdateCustomOrderDto) {
-    const doc = await this.model.findByIdAndUpdate(id, dto, { new: true }).exec();
+    const doc = await this.model.findById(id).exec();
     if (!doc) throw new NotFoundException("Custom order request not found");
-    return doc;
+
+    doc.set(dto);
+    return doc.save();
   }
 }

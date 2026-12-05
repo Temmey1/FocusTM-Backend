@@ -22,14 +22,16 @@ const products_service_1 = require("../products/products.service");
 const notifications_service_1 = require("../notifications/notifications.service");
 const whatsapp_service_1 = require("../notifications/whatsapp.service");
 const payments_service_1 = require("../payments/payments.service");
+const push_subscriptions_service_1 = require("../push-subscriptions/push-subscriptions.service");
 const config_1 = require("@nestjs/config");
 let OrdersService = class OrdersService {
-    constructor(orderModel, productsService, notificationsService, whatsappService, paymentsService, config) {
+    constructor(orderModel, productsService, notificationsService, whatsappService, paymentsService, pushSubs, config) {
         this.orderModel = orderModel;
         this.productsService = productsService;
         this.notificationsService = notificationsService;
         this.whatsappService = whatsappService;
         this.paymentsService = paymentsService;
+        this.pushSubs = pushSubs;
         this.config = config;
     }
     generateOrderNumber() {
@@ -53,6 +55,14 @@ let OrdersService = class OrdersService {
         this.notificationsService.sendOrderConfirmation(order).catch(() => undefined);
         this.notificationsService.notifyAdminNewOrder(order).catch(() => undefined);
         this.whatsappService.notifyOwnerNewOrder(order).catch(() => undefined);
+        this.pushSubs.broadcastToAdmins({
+            title: `New Order — ${orderNumber}`,
+            body: `${dto.delivery.fullName} — ₦${dto.total.toLocaleString()} (${dto.paymentMethod}) · ${dto.items.length} item(s)`,
+            tag: `order-${orderNumber}`,
+            requireInteraction: true,
+            timestamp: Date.now(),
+            data: { type: "order", orderNumber, url: `/orders` },
+        }).catch(() => undefined);
         let monnifyCheckoutUrl = null;
         if (dto.paymentMethod === "monnify") {
             const frontendUrl = this.config.get("FRONTEND_URL") || "http://localhost:3000";
@@ -106,10 +116,12 @@ let OrdersService = class OrdersService {
         };
     }
     async updateStatus(id, status) {
-        const order = await this.orderModel.findByIdAndUpdate(id, { status }, { new: true }).exec();
+        const order = await this.orderModel.findById(id).exec();
         if (!order)
             throw new common_1.NotFoundException("Order not found");
-        return this.serialize(order);
+        order.status = status;
+        const updated = await order.save();
+        return this.serialize(updated);
     }
     async markPaidByReference(reference) {
         return this.orderModel.findOneAndUpdate({ orderNumber: reference }, { status: "paid" }, { new: true });
@@ -124,6 +136,7 @@ exports.OrdersService = OrdersService = __decorate([
         notifications_service_1.NotificationsService,
         whatsapp_service_1.WhatsappService,
         payments_service_1.PaymentsService,
+        push_subscriptions_service_1.PushSubscriptionsService,
         config_1.ConfigService])
 ], OrdersService);
 //# sourceMappingURL=orders.service.js.map

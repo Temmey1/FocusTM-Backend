@@ -5,6 +5,7 @@ import { ProductsService } from "../products/products.service";
 import { NotificationsService } from "../notifications/notifications.service";
 import { WhatsappService } from "../notifications/whatsapp.service";
 import { PaymentsService } from "../payments/payments.service";
+import { PushSubscriptionsService } from "../push-subscriptions/push-subscriptions.service";
 import { ConfigService } from "@nestjs/config";
 export declare class OrdersService {
     private orderModel;
@@ -12,8 +13,9 @@ export declare class OrdersService {
     private notificationsService;
     private whatsappService;
     private paymentsService;
+    private pushSubs;
     private config;
-    constructor(orderModel: Model<OrderDocument>, productsService: ProductsService, notificationsService: NotificationsService, whatsappService: WhatsappService, paymentsService: PaymentsService, config: ConfigService);
+    constructor(orderModel: Model<OrderDocument>, productsService: ProductsService, notificationsService: NotificationsService, whatsappService: WhatsappService, paymentsService: PaymentsService, pushSubs: PushSubscriptionsService, config: ConfigService);
     private generateOrderNumber;
     private serialize;
     create(dto: CreateOrderDto, userId?: string | null): Promise<any>;
